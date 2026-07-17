@@ -1,8 +1,7 @@
-import json
 import random
 
-def get_random_channel():
-    with open("upload_channels.json", "r") as f:
-        channels = json.load(f)
+from channels import load_upload_channels
 
-    return random.choice(channels)
+
+def get_random_channel():
+    return random.choice(load_upload_channels())

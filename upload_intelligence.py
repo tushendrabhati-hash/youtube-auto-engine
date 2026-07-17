@@ -1,30 +1,8 @@
-import json
-import os
 import random
 import time
 
-STATE_FILE = "state.json"
-
-MAX_SAMPLES_PER_HOUR = 20
-
-
-# ---------------- LOAD ----------------
-def load_state():
-
-    if not os.path.exists(STATE_FILE):
-        return {}
-
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except:
-        return {}
-
-
-def save_state(state):
-
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2)
+from stats_store import append_stat
+from state_store import load_state, save_state
 
 
 # ---------------- RECORD PERFORMANCE ----------------
@@ -34,21 +12,11 @@ def record_upload(channel, score=None):
 
     hour = int(time.strftime("%H"))
 
-    state.setdefault("upload_stats", {})
-    state["upload_stats"].setdefault(channel, {})
-    state["upload_stats"][channel].setdefault(str(hour), [])
-
     # fallback synthetic score (until analytics updates real value)
     if score is None:
         score = random.randint(1500, 3000)
 
-    bucket = state["upload_stats"][channel][str(hour)]
-
-    bucket.append(score)
-
-    # ✅ prevent infinite growth
-    if len(bucket) > MAX_SAMPLES_PER_HOUR:
-        bucket.pop(0)
+    append_stat(state, channel, hour, score)
 
     save_state(state)
 

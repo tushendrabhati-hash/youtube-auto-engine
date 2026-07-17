@@ -1,20 +1,16 @@
-import json
-import os
 import random
+
+from state_store import load_json, save_json
 
 LEARNING_DB = "learning.json"
 
 
 def load_db():
-    if os.path.exists(LEARNING_DB):
-        with open(LEARNING_DB) as f:
-            return json.load(f)
-    return []
+    return load_json(LEARNING_DB, [])
 
 
 def save_db(data):
-    with open(LEARNING_DB, "w") as f:
-        json.dump(data, f)
+    save_json(LEARNING_DB, data)
 
 
 def simulate_stats():

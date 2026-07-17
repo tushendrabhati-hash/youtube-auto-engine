@@ -3,17 +3,7 @@ import json
 import os
 import sys
 
-
-# -----------------------------
-# FIND DOWNLOADED VIDEO
-# -----------------------------
-def find_input_video(job_folder):
-
-    for f in os.listdir(job_folder):
-        if f.startswith("001_") and f.endswith(".mp4"):
-            return os.path.join(job_folder, f)
-
-    return None
+from video_utils import find_input_video
 
 
 # -----------------------------
