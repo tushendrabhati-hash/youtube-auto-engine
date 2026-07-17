@@ -1,0 +1,14 @@
+# Test / development dependencies.
+pytest>=7.0
+pytest-cov>=4.0
+
+# Runtime dependencies exercised by the unit tests (imported by the modules
+# under test). These mirror what the GitHub Actions workflow installs.
+requests
+feedparser
+yt-dlp
+google-api-python-client
+google-auth
+google-auth-oauthlib
+opencv-python-headless
+numpy
