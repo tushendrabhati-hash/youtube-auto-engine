@@ -52,6 +52,7 @@ def download_video(url, job_folder):
         "--print", "after_move:filename",
         "-o",
         output_template,
+        "--",
         url
     ]
 
