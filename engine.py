@@ -62,8 +62,8 @@ def cleanup():
             try:
                 os.remove(f)
                 print(f"Removed → {f}")
-            except:
-                pass
+            except OSError as e:
+                print(f"⚠ Could not remove {f}: {e}")
 
 
 # ==============================
