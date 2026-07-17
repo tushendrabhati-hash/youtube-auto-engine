@@ -74,6 +74,9 @@ def is_short(video_id):
 
         return duration and duration <= 60
 
+    except FileNotFoundError:
+        print("⚠ yt-dlp not found — cannot verify short, skipping")
+        return False
     except subprocess.TimeoutExpired:
         print(f"⚠ Short check timed out for {video_id}")
         return False
