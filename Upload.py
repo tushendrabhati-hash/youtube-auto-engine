@@ -22,7 +22,12 @@ SCOPES = [
 ]
 
 TOKEN_DIR = "tokens"
-CLIENT_SECRET = "client_secret.json"
+
+# Client secret is loaded from the environment so it is never committed.
+# Provide the JSON directly via GOOGLE_CLIENT_SECRET_JSON, or point
+# CLIENT_SECRET_FILE at a local (git-ignored) file.
+CLIENT_SECRET_JSON = os.environ.get("GOOGLE_CLIENT_SECRET_JSON")
+CLIENT_SECRET_FILE = os.environ.get("CLIENT_SECRET_FILE", "client_secret.json")
 
 
 # =============================
@@ -62,10 +67,22 @@ def authenticate(channel_name):
 
     if not creds or not creds.valid:
 
-        flow = InstalledAppFlow.from_client_secrets_file(
-            CLIENT_SECRET,
-            SCOPES
-        )
+        if CLIENT_SECRET_JSON:
+            flow = InstalledAppFlow.from_client_config(
+                json.loads(CLIENT_SECRET_JSON),
+                SCOPES
+            )
+        elif os.path.exists(CLIENT_SECRET_FILE):
+            flow = InstalledAppFlow.from_client_secrets_file(
+                CLIENT_SECRET_FILE,
+                SCOPES
+            )
+        else:
+            raise RuntimeError(
+                "No OAuth client secret configured. Set the "
+                "GOOGLE_CLIENT_SECRET_JSON environment variable or provide a "
+                "client_secret.json file (see CLIENT_SECRET_FILE)."
+            )
 
         creds = flow.run_local_server(port=0)
 

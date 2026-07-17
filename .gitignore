@@ -1,2 +1,17 @@
+# Secrets / credentials — never commit
+client_secret.json
+cookies.txt
+tokens/
+*.token.json
+
+# Runtime artifacts
+jobs/
+output.mp4
+final*.mp4
+*.log
+
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
