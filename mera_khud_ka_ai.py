@@ -26,11 +26,13 @@ st.caption("Apna personal coding assistant — files ke saath bhi, bina slowdown
 with st.sidebar:
     st.header("⚙️ Settings")
 
-    # API key: pehle secrets se lo, nahi to user input
+    # API key: pehle secrets se lo, phir env var, nahi to user input
     try:
         default_key = st.secrets.get("GROQ_API_KEY", "") if "GROQ_API_KEY" in st.secrets else ""
     except FileNotFoundError:
         default_key = ""
+    if not default_key:
+        default_key = os.environ.get("GROQ_API_KEY", "")
     api_key = st.text_input(
         "Apni Groq API Key:",
         value=default_key,
