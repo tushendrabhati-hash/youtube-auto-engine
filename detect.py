@@ -66,6 +66,7 @@ def is_short(video_id):
         )
 
         if result.returncode != 0:
+            print(f"⚠ Short check failed for {video_id}: yt-dlp exit {result.returncode}")
             return False
 
         data = json.loads(result.stdout)
@@ -73,7 +74,14 @@ def is_short(video_id):
 
         return duration and duration <= 60
 
-    except:
+    except FileNotFoundError:
+        print("⚠ yt-dlp not found — cannot verify short, skipping")
+        return False
+    except subprocess.TimeoutExpired:
+        print(f"⚠ Short check timed out for {video_id}")
+        return False
+    except (json.JSONDecodeError, ValueError) as e:
+        print(f"⚠ Could not parse yt-dlp output for {video_id}: {e}")
         return False
 
 
@@ -87,6 +95,7 @@ def fetch_channel(channel_id):
     r = requests.get(url, timeout=10)
 
     if r.status_code != 200:
+        print(f"⚠ Feed for {channel_id} returned status {r.status_code}")
         return []
 
     root = ET.fromstring(r.text)
@@ -95,15 +104,24 @@ def fetch_channel(channel_id):
 
     for entry in root.findall("{http://www.w3.org/2005/Atom}entry"):
 
-        video_id = entry.find(
+        id_elem = entry.find(
             "{http://www.youtube.com/xml/schemas/2015}videoId"
-        ).text
-
+        )
         link_elem = entry.find("{http://www.w3.org/2005/Atom}link")
+
+        # skip malformed entries instead of crashing the whole channel
+        if id_elem is None or id_elem.text is None or link_elem is None:
+            print(f"⚠ Skipping malformed feed entry for {channel_id}")
+            continue
+
         link = link_elem.attrib.get("href")
 
+        if not link:
+            print(f"⚠ Skipping feed entry without link for {channel_id}")
+            continue
+
         videos.append({
-            "id": video_id,
+            "id": id_elem.text,
             "link": link
         })
 

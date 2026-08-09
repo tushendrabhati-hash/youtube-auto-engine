@@ -70,7 +70,13 @@ def download_video(url, job_folder):
         sys.exit(1)
 
     # yt-dlp returns final filename
-    filename = result.stdout.strip().splitlines()[-1]
+    output_lines = result.stdout.strip().splitlines()
+
+    if not output_lines:
+        print("❌ yt-dlp reported success but returned no filename")
+        sys.exit(1)
+
+    filename = output_lines[-1]
 
     if not os.path.exists(filename):
         print("❌ Download finished but file missing")

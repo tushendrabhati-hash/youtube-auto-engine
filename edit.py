@@ -31,7 +31,8 @@ def load_hook_time(job_folder):
         with open(hook_file, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data.get("hook_time", 1.5)
-    except:
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"⚠ Could not read {hook_file} ({e}) — using default hook time")
         return 1.5
 
 

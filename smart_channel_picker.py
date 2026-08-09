@@ -41,8 +41,11 @@ def load_state():
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-    except:
-        return {}
+    except (json.JSONDecodeError, OSError) as e:
+        raise RuntimeError(
+            f"{STATE_FILE} exists but is unreadable/corrupt: {e}. "
+            "Refusing to continue with empty state to avoid data loss."
+        ) from e
 
 
 # ---------------- SAVE STATE ----------------

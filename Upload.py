@@ -116,9 +116,19 @@ def load_metadata():
 
     try:
         with open(META_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except:
+            meta = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"⚠ metadata.json unreadable ({e}) → fallback")
         return fallback_metadata()
+
+    # fill any missing required keys so upload never crashes on KeyError
+    defaults = fallback_metadata()
+    for key, value in defaults.items():
+        if not meta.get(key):
+            print(f"⚠ metadata.json missing '{key}' → using fallback value")
+            meta[key] = value
+
+    return meta
 
 
 # =============================
