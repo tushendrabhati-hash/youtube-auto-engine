@@ -3,6 +3,8 @@ import random
 import os
 import sys
 
+from video_utils import find_input_video
+
 
 # ================= TITLE HOOKS =================
 HOOKS = [
@@ -66,16 +68,6 @@ FOOD_KEYWORDS = {
 }
 
 
-# ================= FIND VIDEO =================
-def find_video(job_folder):
-
-    for f in os.listdir(job_folder):
-        if f.startswith("001_") and f.endswith(".mp4"):
-            return f
-
-    return ""
-
-
 # ================= CONTEXT =================
 def detect_context(filename):
 
@@ -129,13 +121,13 @@ def generate_tags():
 # ================= MAIN =================
 def generate_metadata(job_folder):
 
-    video_name = find_video(job_folder)
+    video_path = find_input_video(job_folder)
 
-    if not video_name:
+    if not video_path:
         print("❌ No video found for metadata")
         sys.exit(1)
 
-    context = detect_context(video_name)
+    context = detect_context(os.path.basename(video_path))
 
     title = generate_title(context)
 

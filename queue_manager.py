@@ -1,11 +1,11 @@
 import subprocess
-import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
+from state_store import load_state as _load_state, save_state
+
 VIDEO_FILE = "videos.txt"
-STATE_FILE = "state.json"
 
 MAX_PARALLEL_DOWNLOADS = 3
 
@@ -48,20 +48,9 @@ def run_detect():
 # -----------------------
 def load_state():
 
-    if not os.path.exists(STATE_FILE):
-        return {"processed": []}
-
-    with open(STATE_FILE, "r", encoding="utf-8") as f:
-        state = json.load(f)
-
+    state = _load_state()
     state.setdefault("processed", [])
     return state
-
-
-def save_state(state):
-
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2)
 
 
 # -----------------------

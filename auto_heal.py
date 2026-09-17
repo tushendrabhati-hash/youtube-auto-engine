@@ -1,30 +1,8 @@
-import json
-import os
 import time
 
-STATE_FILE = "state.json"
+from state_store import load_state, save_state
 
 COOLDOWN_HOURS = 48
-
-
-# ---------- LOAD ----------
-def load_state():
-
-    if not os.path.exists(STATE_FILE):
-        return {}
-
-    try:
-        with open(STATE_FILE, "r") as f:
-            return json.load(f)
-    except:
-        return {}
-
-
-# ---------- SAVE ----------
-def save_state(state):
-
-    with open(STATE_FILE, "w") as f:
-        json.dump(state, f, indent=2)
 
 
 # ---------- START COOLDOWN ----------

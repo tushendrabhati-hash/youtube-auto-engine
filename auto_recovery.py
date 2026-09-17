@@ -1,35 +1,9 @@
 import time
-import json
-import os
 import random
 
-STATE_FILE = "state.json"
+from state_store import load_state, save_state
 
 MAX_RETRIES = 5
-
-
-# ---------- STATE ----------
-def load_state():
-
-    if not os.path.exists(STATE_FILE):
-        return {}
-
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except:
-        return {}
-
-
-def save_state(state):
-
-    temp_file = STATE_FILE + ".tmp"
-
-    with open(temp_file, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2)
-
-    # ✅ atomic replace (prevents corruption)
-    os.replace(temp_file, STATE_FILE)
 
 
 # ---------- SAFE EXECUTOR ----------

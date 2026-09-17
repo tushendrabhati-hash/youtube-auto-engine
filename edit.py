@@ -3,18 +3,7 @@ import json
 import os
 import sys
 
-
-# -----------------------------
-# FIND INPUT VIDEO
-# -----------------------------
-def find_input_video(job_folder):
-
-    for f in os.listdir(job_folder):
-        if f.startswith("001_") and f.endswith(".mp4"):
-            return os.path.join(job_folder, f)
-
-    print("❌ No input video found in job folder")
-    return None
+from video_utils import find_input_video
 
 
 # -----------------------------
@@ -43,6 +32,7 @@ def edit_video(job_folder):
     INPUT = find_input_video(job_folder)
 
     if not INPUT:
+        print("❌ No input video found in job folder")
         sys.exit(1)
 
     OUTPUT = os.path.join(job_folder, "002_edit.mp4")
